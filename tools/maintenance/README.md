@@ -187,7 +187,11 @@ COMPOSE=podman-compose make deps-plan     # doit afficher un plan, ou « aucune 
 | `CLE_SSH` | — | clé privée dédiée |
 | `SANS_PUSH` | — | `1` : tout faire sauf pousser |
 | `SANS_JS` | — | `1` : sauter `make test-js` (gagne plusieurs minutes) |
-| `JOURNAL` | `.maj-dependances.log` | journal complet |
+| `JOURNAL` | `.maj-dependances.log` | journal complet, cumulé d'une exécution à l'autre |
+
+Les deux scripts écrivent **aussi** leur récapitulatif sur la sortie standard : la redirection d'une ligne
+de crontab y trouve donc le déroulé de l'exécution. Le journal `JOURNAL` reste le fichier cumulatif, le
+seul qui garde l'historique.
 | `COMPOSE_PROJECT_NAME` | `wmail-go-ci` | projet compose de l'automate, distinct du webmail en service |
 | `COMPOSE` | `docker compose` | commande compose (`podman-compose` si nécessaire) |
 | `SMTP_URL`, `SMTP_USER`, `SMTP_PASS` | — | envoi par curl (`envoi-smtp.sh`) quand sendmail manque |

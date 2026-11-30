@@ -40,6 +40,11 @@ set -eu
 # --- réglages ---------------------------------------------------------------
 ICI=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 DEPOT=${DEPOT:-$(CDPATH= cd -- "$ICI/../.." && pwd)}
+if [ -n "${WMAIL_MAJ_CONF:-}" ] && [ ! -f "$WMAIL_MAJ_CONF" ]; then
+	# Silence coupable : sans cet avertissement, un chemin erroné faisait tourner le script avec les
+	# valeurs par défaut, donc sans destinataire ni clé SSH, et rien ne le disait.
+	echo "réglages introuvables : $WMAIL_MAJ_CONF — valeurs par défaut utilisées" >&2
+fi
 if [ -n "${WMAIL_MAJ_CONF:-}" ] && [ -f "$WMAIL_MAJ_CONF" ]; then
 	# Lu par le shell : une valeur à espaces non protégée par des guillemets serait prise pour une commande.
 	sh -n "$WMAIL_MAJ_CONF" || { echo "réglages invalides : $WMAIL_MAJ_CONF (guillemets manquants ?)" >&2; exit 2; }
@@ -69,7 +74,10 @@ fi
 
 # --- journalisation ---------------------------------------------------------
 SORTIE=$(mktemp)                      # tout ce que le courriel reprendra
-trap 'rm -f "$SORTIE" "$SORTIE.cmd" 2>/dev/null || true' EXIT
+# Le récapitulatif part aussi sur la sortie standard, quelle que soit la porte de sortie : une ligne de
+# crontab qui redirige vers un fichier doit y trouver quelque chose. Sans cela le fichier restait vide, et
+# une exécution réussie ne se distinguait pas d'une exécution qui n'avait jamais eu lieu.
+trap 'cat "$SORTIE" 2>/dev/null || true; rm -f "$SORTIE" "$SORTIE.cmd" 2>/dev/null || true' EXIT
 
 dire() { printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$SORTIE" "$JOURNAL" >/dev/null; }
 

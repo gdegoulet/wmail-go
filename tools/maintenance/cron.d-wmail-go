@@ -8,6 +8,8 @@
 # Prérequis côté root :
 #   - dépôt cloné en SSH dans /data/Work/wmail-go, appartenant à root ;
 #   - dossier des journaux : mkdir -p /data/Work/logs ;
+#     (les fichiers ci-dessous reçoivent le déroulé de chaque exécution ; l'historique cumulé reste dans
+#      le fichier JOURNAL du dépôt, par défaut /data/Work/wmail-go/.maj-dependances.log) ;
 #   - clé SSH dédiée sans phrase de passe dans /root/.ssh/ (clé de déploiement, droit d'écriture) ;
 #   - docker (ou podman) utilisable par root ;
 #   - programme d'envoi de courriel (sendmail, msmtp) ;

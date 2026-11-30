@@ -67,6 +67,10 @@ Format inspiré de « Keep a Changelog » ; les dates sont celles du dépôt.
   dès qu'un autre service occupait 8080.
 
 ### Corrigé
+- CI maison : les deux scripts de maintenance n'écrivaient rien sur la sortie standard, tout partant
+  dans leur propre journal. Le fichier visé par la ligne de crontab restait donc vide, et une exécution
+  réussie ne se distinguait pas d'une exécution qui n'avait jamais eu lieu. Ils y écrivent maintenant
+  leur récapitulatif, et préviennent quand `WMAIL_MAJ_CONF` désigne un fichier absent.
 - Photo d'un contact : la fiche affichait `<img src="#ZgotmplZ">` au lieu de l'image. `html/template` ne
   reconnaît pas le schéma `data:` dans un attribut `src` et remplace l'URL. Et sur une fiche sans photo,
   choisir un fichier ne montrait aucun aperçu, la zone n'étant rendue que s'il y avait déjà une image.
