@@ -173,7 +173,11 @@ func (b *Book) SyncCardDAV(ctx context.Context, httpc webdav.HTTPClient, cfg Syn
 			target = path.Join(collection, safeName(c.UID)+".vcf")
 		}
 		card := toCard(c)
-		ao, err := client.PutAddressObject(ctx, target, card)
+		// go-webdav 0.8 prend des options de requête conditionnelle (If-Match, If-None-Match). nil garde
+		// le comportement d'avant : on écrase la carte distante. Poser If-Match sur l'ETag connu refuserait
+		// l'envoi quand un autre client a modifié la carte entre-temps — c'est un autre comportement, et il
+		// demande de décider quoi faire du conflit.
+		ao, err := client.PutAddressObject(ctx, target, card, nil)
 		if err != nil {
 			return res, fmt.Errorf("envoi de %q : %w", c.Display(), err)
 		}
@@ -191,7 +195,7 @@ func (b *Book) SyncCardDAV(ctx context.Context, httpc webdav.HTTPClient, cfg Syn
 		if _, still := remote[h]; !still {
 			continue // déjà supprimée là-bas
 		}
-		if err := client.RemoveAll(ctx, h); err != nil {
+		if err := client.RemoveAll(ctx, h, nil); err != nil { // nil : pas de requête conditionnelle, comme avant
 			return res, fmt.Errorf("suppression distante : %w", err)
 		}
 		res.RemoteDeleted++

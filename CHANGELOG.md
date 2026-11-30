@@ -67,6 +67,10 @@ Format inspiré de « Keep a Changelog » ; les dates sont celles du dépôt.
   dès qu'un autre service occupait 8080.
 
 ### Corrigé
+- Mise à jour automatique des dépendances : elle échouait en silence depuis des semaines. `go-webdav`
+  0.8 ajoute un paramètre d'options à `PutAddressObject` et à `RemoveAll` ; la compilation cassait, le
+  script s'arrêtait comme prévu, et son compte rendu n'allait nulle part (voir ci-dessus). Les appels
+  passent `nil` : aucune requête conditionnelle, donc le comportement d'avant.
 - CI maison : les deux scripts de maintenance n'écrivaient rien sur la sortie standard, tout partant
   dans leur propre journal. Le fichier visé par la ligne de crontab restait donc vide, et une exécution
   réussie ne se distinguait pas d'une exécution qui n'avait jamais eu lieu. Ils y écrivent maintenant
