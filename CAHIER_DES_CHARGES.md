@@ -1025,3 +1025,16 @@ trois thèmes : une couleur ajoutée à l'un doit l'être aux trois.
 d'écran (Chromium sans tête) avant d'être annoncée : c'est ainsi qu'ont été trouvés la barre de quota grise
 (collision de la classe `.bar`), le nom de dossier tronqué (`flex: 1` sur l'étoile) et la bannière d'images
 distantes sortie de sa barre (`<form>` dans un `<p>`).
+
+**Décision 166 — liste blanche de chemins au relais, écrite en toutes lettres.** `deploy/caddy/wmail-go.caddy`
+énumère les chemins servis et fait répondre `abort` à tout le reste : une requête de balayage — `/wp-login.php`,
+`/.env` — n'atteint plus le conteneur, au lieu d'être refusée après avoir traversé la pile HTTP, le journal et le
+limiteur. Les chemins sont listés **un par un**, sans motif de commodité : `/mail/pan` ferme la connexion au lieu
+de recevoir le 404 de l'application, ce qui est le comportement voulu pour un chemin que personne n'a de raison de
+demander. Trois motifs à `*` subsistent, faute de pouvoir faire autrement : `/accounts/*` (routes à `{id}`),
+`/themes/*` (routes à `{name}/{file}`) et `/static/*` (arborescence de fichiers). Le risque de l'énumération —
+oublier d'y inscrire une route neuve, qui deviendrait une page blanche sans trace côté application — est couvert
+par `TestRoutesDocumenteesCorrespondentAuCode`, qui compare dans les deux sens les routes du code, le
+récapitulatif de `docs/routes.md` et cette liste. L'étiquette de journal s'écrit `log_append @wmail_inconnu
+<blocage chemin_inconnu` : le `<` pose le champ avant le traitement, sans quoi `abort` ferme la connexion et
+l'entrée sort sans lui.

@@ -29,9 +29,11 @@
 # Les deux repères ci-dessous délimitent ce que ce test lit — ne rien écrire entre eux qui ne soit pas
 # une route de l'application.
 #
-# Les trois motifs à « * » couvrent les routes à variable (/accounts/{id}/edit, /themes/{nom}/{fichier})
-# et l'arborescence des fichiers statiques. Un chemin inexistant sous ces préfixes atteint l'application,
-# qui répond 404 : c'est le prix d'une liste qui tient sur un écran.
+# Les chemins sont listés un par un, sans motif de commodité : /mail/pan ferme la connexion au lieu de
+# recevoir le 404 de l'application, et c'est voulu (décision 166 du CAHIER_DES_CHARGES.md). Les trois
+# motifs à « * » subsistent faute de pouvoir faire autrement — /accounts/* pour les routes à {id},
+# /themes/* pour {nom}/{fichier}, /static/* pour une arborescence de fichiers. Sous ces trois-là, un
+# chemin inexistant atteint l'application, qui répond 404.
 
 # >>> chemins servis par wmail-go
 @wmail_inconnu not {
