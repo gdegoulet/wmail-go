@@ -1,0 +1,80 @@
+# wmail-go derrière Caddy : seuls les chemins que l'application sert arrivent au conteneur.
+#
+# Pourquoi : un relais qui transmet tout fait porter à l'application le tri des requêtes de balayage —
+# /wp-login.php, /.env, /phpmyadmin. Elles sont refusées, mais après avoir traversé la pile HTTP, le
+# journal et le limiteur. Les arrêter dans Caddy les laisse hors du conteneur.
+#
+# Ce fichier est un fragment, à coller dans un bloc « route » existant, APRÈS les imports qui répondent
+# eux-mêmes (acme_webroot, robots_disallow, favicon) : ces chemins-là ne sont pas des routes de
+# l'application et ne figurent donc pas dans la liste ci-dessous. Les placer avant évite que « abort » ne
+# les emporte.
+#
+#   route {
+#       import geo_fr
+#       import security_method
+#       import acme_webroot
+#       import robots_disallow
+#       import favicon
+#
+#       <ce fragment>
+#
+#       header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+#       reverse_proxy wmail-go:8080 {
+#           import proxy_headers
+#       }
+#   }
+#
+# La liste suit docs/routes.md. Un test la compare au récapitulatif de ce document et échoue sur tout
+# écart, dans les deux sens : internal/web/routes_test.go, TestRoutesDocumenteesCorrespondentAuCode.
+# Les deux repères ci-dessous délimitent ce que ce test lit — ne rien écrire entre eux qui ne soit pas
+# une route de l'application.
+#
+# Les trois motifs à « * » couvrent les routes à variable (/accounts/{id}/edit, /themes/{nom}/{fichier})
+# et l'arborescence des fichiers statiques. Un chemin inexistant sous ces préfixes atteint l'application,
+# qui répond 404 : c'est le prix d'une liste qui tient sur un écran.
+
+# >>> chemins servis par wmail-go
+@wmail_inconnu not {
+	# Entrée, session et récupération de compte
+	path / /favicon.ico /healthz /lang
+	path /login /login/2fa /logout /recover
+	path /recovery-key /recovery-key.txt /register
+
+	# Ressources statiques, thèmes et feuille de style par utilisateur
+	path /static/* /themes/* /user.css /user/background
+
+	# Boîtes et identités
+	path /accounts /accounts/*
+
+	# Composition
+	path /compose /compose/attach /compose/detach /compose/discard
+	path /compose/save /compose/send
+
+	# Courrier
+	path /mail/action /mail/append /mail/attachment /mail/attachments.zip
+	path /mail/avatar /mail/body /mail/clear /mail/image
+	path /mail/mdn /mail/message /mail/pagesize /mail/pane
+	path /mail/poll /mail/print /mail/source /mail/trust
+
+	# Réglages
+	path /settings /settings/2fa /settings/2fa/codes /settings/2fa/disable
+	path /settings/2fa/enable /settings/2fa/qr.png /settings/2fa/show /settings/2fa/start
+	path /settings/activity /settings/background /settings/background/delete /settings/filters
+	path /settings/filters/action /settings/filters/edit /settings/filters/raw /settings/filters/save
+	path /settings/folder-open /settings/folders /settings/folders/action /settings/folders/check
+	path /settings/folders/system /settings/identities/reorder /settings/panes /settings/password
+	path /settings/preferences /settings/recovery /settings/security /settings/templates
+	path /settings/templates/body /settings/templates/delete /settings/templates/reorder /settings/templates/save
+
+	# Carnet d'adresses
+	path /contacts /contacts/add /contacts/compose /contacts/delete
+	path /contacts/export /contacts/import /contacts/save /contacts/suggest
+	path /contacts/sync/run /contacts/sync/save
+}
+# <<< chemins servis par wmail-go
+
+# Le « < » n'est pas décoratif : il pose le champ **avant** le traitement de la requête. Sans lui, « abort »
+# ferme la connexion et le champ n'arrive jamais dans le journal — vérifié, l'entrée sort sans « blocage ».
+# Le matcher limite l'étiquette aux requêtes bloquées : un journal qui étiquette tout n'apprend rien.
+log_append @wmail_inconnu <blocage chemin_inconnu
+abort @wmail_inconnu

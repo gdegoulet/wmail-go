@@ -17,6 +17,10 @@ Format inspiré de « Keep a Changelog » ; les dates sont celles du dépôt.
 - Thèmes (« DarkShine » reprenant RainLoop, « Ciel crépusculaire » — le défaut —, « Mer de nuages au
   crépuscule », « Shamrock », « Coquillage », « Méduse », « Méduse 2 », « Guada », « Automne », « Citron », clair, sombre), français et anglais, fuseau horaire par utilisateur,
   dispositions 3 volets / aperçu en bas / liste seule, réglages enregistrés à la volée.
+- `deploy/caddy/wmail-go.caddy` : liste blanche des chemins servis, à coller dans un bloc `route` de
+  Caddy. Le relais refuse tout le reste, et les requêtes de balayage n'atteignent plus le conteneur.
+- `internal/web/routes_test.go` : le récapitulatif de `docs/routes.md`, la colonne « Accès » et la
+  liste blanche de Caddy sont comparés aux routes du code, dans les deux sens.
 - `default_theme: "random"` : la page de connexion tire un thème au sort à chaque chargement.
 - En-tête du lecteur : les copies (Cc) et copies cachées (Cci) s'affichent sous le destinataire, trois
   adresses au plus, la liste entière restant dans le bloc « i ».
@@ -67,6 +71,8 @@ Format inspiré de « Keep a Changelog » ; les dates sont celles du dépôt.
   dès qu'un autre service occupait 8080.
 
 ### Corrigé
+- `docs/routes.md` annonçait « 6 publiques, 90 sous session » là où son tableau en marque 13 et 83.
+  Le nouveau test l'a relevé ; la répartition du tableau, elle, correspond bien au code.
 - Mise à jour automatique des dépendances : elle échouait en silence depuis des semaines. `go-webdav`
   0.8 ajoute un paramètre d'options à `PutAddressObject` et à `RemoveAll` ; la compilation cassait, le
   script s'arrêtait comme prévu, et son compte rendu n'allait nulle part (voir ci-dessus). Les appels

@@ -92,7 +92,7 @@ Par où commencer la lecture, dans cet ordre :
 |---|---|
 | `README.md` | installation, mise en service, sauvegarde, publication |
 | `docs/architecture.md` | carte des paquets, chemin d'une requête, **invariants et pièges** |
-| `docs/routes.md` | les 96 routes HTTP, paramètres et filtres compris |
+| `docs/routes.md` | les 96 routes HTTP, paramètres et filtres compris (liste gardée par un test) |
 | `docs/themes.md` | les 65 variables d'un thème, et le générateur `make theme-new` |
 | `SECURITY.md` | modèle de menace, chiffrement, ce qui manque |
 | `CAHIER_DES_CHARGES.md` | § 6 : journal des décisions, numérotées, avec leur motif |
@@ -157,6 +157,9 @@ Ces points ont tous coûté du temps au moins une fois. Ils ne sont pas des bogu
    le port est pris).
 4. Mettre à jour, s'il y a lieu : `CHANGELOG.md`, `SECURITY.md`, `docs/routes.md` (nouvelle route),
    `MATRICE_DE_TEST.md` (nouveau cas à valider), `docs/architecture.md` (nouvel invariant).
+   Une route ajoutée se déclare à **trois** endroits, et un test échoue tant que ce n'est pas fait :
+   son enregistrement dans `server.go`, son entrée et sa ligne de récapitulatif dans `docs/routes.md`,
+   et son chemin dans `deploy/caddy/wmail-go.caddy` — sans quoi le relais la bloquera en production.
 5. Nouveau thème copié dans `internal/web/static/themes/` : `make theme-register ECRIRE=1` (vignette,
    libellés, retrait de `apercu.html`), relire le libellé, puis `make up && make theme-check`.
 6. Les traductions `fr.json` et `en.json` doivent garder **exactement les mêmes clés** — un test le vérifie —

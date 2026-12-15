@@ -37,6 +37,7 @@ interface.
 | [`AGENTS.md`](AGENTS.md) | règles de travail pour un agent ou un outil d'IA (à lire en premier) |
 | [`docs/architecture.md`](docs/architecture.md) | carte des paquets, chemin d'une requête, invariants, chiffrement, répertoire de données |
 | [`docs/routes.md`](docs/routes.md) | les 96 routes HTTP : paramètres, filtres, codes de retour |
+| [`deploy/caddy/wmail-go.caddy`](deploy/caddy/wmail-go.caddy) | liste blanche de chemins pour Caddy : tout le reste est refusé par le relais |
 | [`CAHIER_DES_CHARGES.md`](CAHIER_DES_CHARGES.md) | décisions de conception, inventaire fonctionnel de RainLoop |
 | [`MATRICE_DE_TEST.md`](MATRICE_DE_TEST.md) | 172 points de validation, un par fonctionnalité |
 | [`CHANGELOG.md`](CHANGELOG.md) | journal des changements |

@@ -806,6 +806,13 @@ ou un dossier de test. Je ne touche jamais à vos vraies boîtes.
             une vignette par thème rappelant sa teinte, un libellé en français dans la liste
   réponse :
 
+[C-31] Liste blanche Caddy : les chemins inconnus n'atteignent plus l'application
+  tester  : coller deploy/caddy/wmail-go.caddy dans le bloc route, recharger Caddy, puis demander
+            https://<hôte>/wp-login.php et https://<hôte>/.env ; enchaîner avec un tour complet du webmail
+  attendu : les deux premières renvoient une réponse vide sans rien dans le journal de wmail-go ;
+            aucune page, aucun bouton, aucune pièce jointe du webmail ne casse
+  réponse :
+
 [C-30] Copies dans l'en-tête du lecteur
   tester  : ouvrir un message reçu en copie (make mail-seed dépose « Compte rendu de la réunion »)
   attendu : sous « À : », une ligne « Cc : » avec les adresses en copie, et « Cci : » s'il y en a ;

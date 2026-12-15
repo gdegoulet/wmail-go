@@ -3,7 +3,15 @@
 Référence exhaustive des **96 routes** servies par `internal/web`. Chaque route est enregistrée dans
 `Server.Handler()` (`internal/web/server.go`) ; l'ordre de ce document suit celui du code.
 
-Généré à la main à partir du code ; pour recouper, voir `internal/web/server.go:124` et suivants.
+Tenu à la main à partir du code ; pour recouper, voir `internal/web/server.go:124` et suivants.
+
+Deux garde-fous automatiques, dans `internal/web/routes_test.go` :
+
+- `TestRoutesDocumenteesCorrespondentAuCode` compare le récapitulatif (§ 17) aux motifs enregistrés dans
+  `Server.Handler()`, dans les deux sens, vérifie la numérotation, les totaux annoncés, et la colonne
+  **Accès** — une route dite « session » que le code n'enveloppe pas dans `s.auth` fait échouer le test ;
+- le même test vérifie que `deploy/caddy/wmail-go.caddy`, la liste blanche du relais, laisse passer tous
+  ces chemins et rien de plus.
 
 ---
 
@@ -1394,7 +1402,7 @@ Lance une synchronisation immédiate. Aucun paramètre propre. Redirige vers
 | 95 | POST | `/contacts/sync/save` | session |
 | 96 | POST | `/contacts/sync/run` | session |
 
-**96 routes** : 6 publiques, 90 sous session.
+**96 routes** : 13 publiques, 83 sous session.
 
 ---
 
