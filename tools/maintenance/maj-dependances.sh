@@ -156,6 +156,9 @@ go_liste() { make -s deps-outdated 2>/dev/null || true; }
 go_liste >"$MODULES_AVANT"
 
 # --- 2. état de sécurité avant ---------------------------------------------
+# D'abord l'image de développement : elle porte le compilateur, dont le numéro de correctif est épinglé
+# dans le Dockerfile. Une image périmée mesurerait et testerait avec un Go que le projet n'utilise plus.
+etape "image de développement à jour" make build-dev || dire "reconstruction impossible : l'image existante est utilisée"
 etape "vulnérabilités connues (avant)" make vuln || dire "govulncheck signale déjà quelque chose : la mise à jour peut le corriger"
 
 # --- 3. mise à jour ---------------------------------------------------------

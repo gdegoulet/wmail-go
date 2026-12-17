@@ -7,7 +7,7 @@ DEV     := $(COMPOSE) --profile dev run --rm dev
 PORT ?= 8080
 export WMAIL_PORT := $(PORT)
 
-.PHONY: image-publish image-publish-essai sieve-up sieve-down test-sieve test-e2e theme-new theme-register theme-check theme-background help build up down logs ps test test-race vet fmt shell mail-up mail-down mail-seed user-add user-list user-passwd user-recover user-delete clean
+.PHONY: build-dev image-publish image-publish-essai sieve-up sieve-down test-sieve test-e2e theme-new theme-register theme-check theme-background help build up down logs ps test test-race vet fmt shell mail-up mail-down mail-seed user-add user-list user-passwd user-recover user-delete clean
 
 help:
 	@echo "make build     construit l'image wmail-go"
@@ -19,6 +19,7 @@ help:
 	@echo "make test-js    contrôles JavaScript (jsdom) sur les pages réelles"
 	@echo "make vet       go vet ./... dans le conteneur dev"
 	@echo "make vuln      vulnérabilités connues (govulncheck) des dépendances et de Go"
+	@echo "make build-dev reconstruit l'image dev (après un changement de GO_VERSION)"
 	@echo "make deps-outdated|deps-plan|deps-update   dépendances en retard, plan de mise à jour, mise à jour"
 	@echo "make fmt       gofmt -l -w dans le conteneur dev"
 	@echo "make shell     shell dans le conteneur dev"
@@ -140,6 +141,14 @@ module-path:
 # govulncheck ne signale que ce qui est réellement atteignable depuis notre code : peu de bruit.
 vuln:
 	$(DEV) sh -c "go run golang.org/x/vuln/cmd/govulncheck@latest ./..."
+
+# Image de développement reconstruite d'après le Dockerfile. Le numéro de correctif de Go y est épinglé :
+# une image construite avant un changement de GO_VERSION garde l'ancien compilateur, et « make vuln »
+# mesurerait alors la bibliothèque standard d'une version qui n'est plus celle du projet. Les scripts de
+# maintenance appellent cette cible avant toute mesure. En local, la reconstruction est quasi instantanée
+# tant que le Dockerfile ne bouge pas.
+build-dev:
+	$(COMPOSE) --profile dev build dev
 
 # Dépendances en retard (sans rien modifier) : à regarder avant de lancer « make deps-update ».
 deps-outdated:

@@ -45,8 +45,16 @@ func preparer(t *testing.T) (base string) {
 		t.Fatal(err)
 	}
 
-	// « make vuln » rend le code que le test demande, sans rien compiler.
-	ecrire(t, filepath.Join(binaires, "make"), "#!/bin/sh\necho \"sortie simulée de govulncheck\"\nexit \"${FAUX_MAKE_ETAT:-0}\"\n")
+	// Le leurre de make note la cible appelée et ne rend le code demandé que pour « vuln » : une
+	// reconstruction d'image n'a pas à échouer parce que govulncheck trouve quelque chose.
+	ecrire(t, filepath.Join(binaires, "make"), `#!/bin/sh
+echo "$1" >>"$BOITE/cibles"
+if [ "$1" = vuln ]; then
+	echo "sortie simulée de govulncheck"
+	exit "${FAUX_MAKE_ETAT:-0}"
+fi
+exit 0
+`)
 	// Le programme d'envoi dépose le message dans un fichier au lieu de le remettre à un serveur.
 	ecrire(t, filepath.Join(binaires, "sendmail"), "#!/bin/sh\ncat >>\"$BOITE/recus\"\n")
 	return base
@@ -65,6 +73,7 @@ func lancer(t *testing.T, base, notifier string, vulnerable bool, mailer string)
 	boite := filepath.Join(base, "boite")
 	recus := filepath.Join(boite, "recus")
 	_ = os.Remove(recus)
+	_ = os.Remove(filepath.Join(boite, "cibles"))
 
 	etatMake := "0"
 	if vulnerable {
@@ -136,5 +145,23 @@ func TestVeilleSignaleLAbsenceDeProgrammeDEnvoi(t *testing.T) {
 	const attendu = "pas de programme d'envoi"
 	if !strings.Contains(string(journal), attendu) {
 		t.Errorf("le journal ne dit pas que l'envoi est impossible :\n%s\nsortie du script :\n%s", journal, sortie)
+	}
+}
+
+// TestVeilleReconstruitLImageAvantDeMesurer : le compilateur est dans l'image de développement, et son
+// numéro de correctif est épinglé dans le Dockerfile. Mesurer avec une image périmée revient à surveiller
+// une version de Go que le projet n'utilise plus.
+func TestVeilleReconstruitLImageAvantDeMesurer(t *testing.T) {
+	base := preparer(t)
+	if _, sortie := lancer(t, base, "never", false, "sendmail -t"); sortie == "" {
+		t.Log("script muet")
+	}
+	cibles, err := os.ReadFile(filepath.Join(base, "boite", "cibles"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const attendu = "build-dev\nvuln\n"
+	if string(cibles) != attendu {
+		t.Errorf("cibles make appelées : %q, attendu %q", cibles, attendu)
 	}
 }

@@ -189,6 +189,11 @@ COMPOSE=podman-compose make deps-plan     # doit afficher un plan, ou « aucune 
 | `SANS_JS` | — | `1` : sauter `make test-js` (gagne plusieurs minutes) |
 | `JOURNAL` | `.maj-dependances.log` | journal complet, cumulé d'une exécution à l'autre |
 
+Les deux scripts reconstruisent l'image de développement (`make build-dev`) avant toute mesure : le numéro
+de correctif de Go est épinglé dans le `Dockerfile`, et une image construite avant ce changement garderait
+l'ancien compilateur. La veille mesurerait alors la bibliothèque standard d'une version que le projet
+n'utilise plus.
+
 Les deux scripts écrivent **aussi** leur récapitulatif sur la sortie standard : la redirection d'une ligne
 de crontab y trouve donc le déroulé de l'exécution. Le journal `JOURNAL` reste le fichier cumulatif, le
 seul qui garde l'historique.

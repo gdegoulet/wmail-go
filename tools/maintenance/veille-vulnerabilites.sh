@@ -41,6 +41,13 @@ trap 'cat "$RAPPORT" 2>/dev/null || true; rm -f "$RAPPORT"' EXIT
 	printf '%s veille govulncheck (%s)\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$(git rev-parse --short HEAD)"
 } | tee -a "$JOURNAL" >"$RAPPORT"
 
+# L'image de développement porte le compilateur avec lequel on mesure. Sans cette reconstruction, un
+# changement de GO_VERSION dans le Dockerfile restait sans effet ici, et la veille signalait chaque matin
+# des avis déjà corrigés — ou pire, en manquait de nouveaux.
+if ! make build-dev >>"$RAPPORT" 2>&1; then
+	echo "reconstruction de l'image de développement impossible : mesure faite avec l'image existante" >>"$RAPPORT"
+fi
+
 if make vuln >>"$RAPPORT" 2>&1; then
 	echo "aucune vulnérabilité atteignable" >>"$RAPPORT"
 	etat=0

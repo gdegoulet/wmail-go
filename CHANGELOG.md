@@ -115,6 +115,10 @@ Format inspiré de « Keep a Changelog » ; les dates sont celles du dépôt.
 - Jeton CSRF, cookie `__Host-` `SameSite=Strict`, en-têtes CSP/HSTS/Permissions-Policy, garde anti-SSRF,
   limitation de débit par IP et par identifiant.
 - Tests de sécurité automatiques (message piégé, CSRF, SSRF, gestionnaires en ligne).
+- `make build-dev`, appelé par les deux scripts de maintenance avant toute mesure : l'image de
+  développement porte le compilateur, dont le correctif est épinglé dans le `Dockerfile`. Une image
+  construite avant un changement de `GO_VERSION` faisait mesurer `govulncheck` sur un Go que le projet
+  n'utilise plus — constaté le jour du passage en 1.26.12.
 - La veille quotidienne de vulnérabilités n'envoyait aucun courriel avec `NOTIFIER=changes`, qui est la
   valeur livrée par `maj.env.exemple` : son `case` n'avait pas de branche pour ce nom, ni de branche par
   défaut. Cinq vulnérabilités atteignables ont ainsi été relevées chaque matin sans que personne en soit
