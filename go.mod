@@ -12,9 +12,9 @@ require (
 	github.com/foxcpp/go-sieve v0.0.0-20260523221512-9ae51b269e52
 	github.com/microcosm-cc/bluemonday v1.0.27
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
-	golang.org/x/crypto v0.59.0
+	golang.org/x/crypto v0.60.0
 	golang.org/x/image v0.48.0
-	golang.org/x/net v0.63.0
+	golang.org/x/net v0.64.0
 	golang.org/x/term v0.48.0
 	golang.org/x/text v0.44.0
 )

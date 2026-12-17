@@ -115,6 +115,10 @@ Format inspiré de « Keep a Changelog » ; les dates sont celles du dépôt.
 - Jeton CSRF, cookie `__Host-` `SameSite=Strict`, en-têtes CSP/HSTS/Permissions-Policy, garde anti-SSRF,
   limitation de débit par IP et par identifiant.
 - Tests de sécurité automatiques (message piégé, CSRF, SSRF, gestionnaires en ligne).
+- Go 1.26.12 et `golang.org/x/net` v0.64.0 : cinq avis, dont GO-2026-7052, GO-2026-7051, GO-2026-7039 et
+  GO-2026-7037, étaient atteignables depuis l'analyse des formulaires, l'envoi CardDAV et la mise en forme
+  des adresses internationales. Le correctif de la série 1.26 se prend à la main depuis que le `Dockerfile`
+  épingle un numéro complet ; `make vuln` et la CI l'ont signalé le jour de sa parution.
 - `golang.org/x/net` porté en v0.62.0 : GO-2026-6860 (complexité quadratique en fusionnant les nœuds de
   texte, `html.ParseFragment`) et GO-2026-6866 (transitions d'espace de noms au rendu du texte brut,
   `html.Render`). Les deux sont atteignables depuis `mailview.CollapseQuotes`, qui traite le HTML de
