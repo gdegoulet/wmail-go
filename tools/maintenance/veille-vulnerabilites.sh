@@ -3,7 +3,8 @@
 # Une faille peut être publiée des semaines après la dernière mise à jour des dépendances :
 # ce contrôle-là doit tourner même les jours où rien ne bouge.
 #
-# Courriel envoyé selon NOTIFIER : failures (défaut), always, never.
+# Courriel envoyé selon NOTIFIER : always, changes, failures (défaut), never. « changes » vaut
+# « failures » ici : une vulnérabilité atteignable est le seul changement que cette veille constate.
 # Mêmes réglages que maj-dependances.sh (DEPOT, DESTINATAIRE, EXPEDITEUR, MAILER, NOTIFIER, JOURNAL).
 
 set -eu
@@ -51,11 +52,25 @@ fi
 cat "$RAPPORT" >>"$JOURNAL"
 
 envoyer=0
+# « changes » vient de maj-dependances.sh, dont le fichier de réglages est partagé : la valeur livrée par
+# maj.env.exemple est justement celle-là. Elle n'était pas reconnue ici, et le cas sans branche laissait
+# envoyer=0 : la veille a trouvé cinq vulnérabilités atteignables sans jamais prévenir personne. Toute
+# valeur inconnue prévient désormais au lieu de se taire — un réglage mal orthographié doit faire du bruit,
+# pas éteindre l'alerte.
 case "$NOTIFIER" in
 	always) envoyer=1 ;;
-	failures) [ "$etat" -eq 1 ] && envoyer=1 ;;
+	changes|failures) if [ "$etat" -eq 1 ]; then envoyer=1; fi ;;
 	never) envoyer=0 ;;
+	*)
+		echo "NOTIFIER inconnu : $NOTIFIER — courriel envoyé quand même si une faille est atteignable" >&2
+		if [ "$etat" -eq 1 ]; then envoyer=1; fi
+		;;
 esac
+
+if [ "$envoyer" -eq 1 ] && ! command -v "${MAILER%% *}" >/dev/null 2>&1; then
+	# Sans cette ligne, l'absence du programme d'envoi était indiscernable d'une absence d'alerte.
+	echo "pas de programme d'envoi ($MAILER) : rapport seulement dans $JOURNAL" | tee -a "$JOURNAL" >&2
+fi
 
 if [ "$envoyer" -eq 1 ] && command -v "${MAILER%% *}" >/dev/null 2>&1; then
 	{

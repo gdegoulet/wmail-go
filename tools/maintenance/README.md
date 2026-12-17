@@ -183,7 +183,7 @@ COMPOSE=podman-compose make deps-plan     # doit afficher un plan, ou « aucune 
 | `REMOTES` | `origin gitea` | dépôts distants où pousser |
 | `DESTINATAIRE` | `wmail-go@degoulet.net` | récapitulatif |
 | `MAILER` | `sendmail -t` | programme d'envoi (par exemple `msmtp -t`) |
-| `NOTIFIER` | `changes` | `always`, `changes`, `failures`, `never` |
+| `NOTIFIER` | `changes` | `always`, `changes`, `failures`, `never`. Pour la veille, `changes` vaut `failures` : une faille atteignable est le seul changement qu'elle constate. Une valeur inconnue y déclenche l'alerte quand même, et le signale. |
 | `CLE_SSH` | — | clé privée dédiée |
 | `SANS_PUSH` | — | `1` : tout faire sauf pousser |
 | `SANS_JS` | — | `1` : sauter `make test-js` (gagne plusieurs minutes) |
